@@ -1,0 +1,28 @@
+<div class="table-wrapper">
+  <h2>User Table</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>user name</th>
+        <th>Role</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="let row of rows"
+        (click)="onRowSelect(row)"
+        [class.selected]="isSelected(row)"
+      >
+        <td>{{ row.id }}</td>
+        <td>{{ row.userName }}</td>
+        <td>{{ row.role }}</td>
+        <td>{{ row.status }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <button type="button" (click)="clearSelection()">Clear Selection</button>
+</div>
