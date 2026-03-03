@@ -1,0 +1,50 @@
+name: sp-sir
+
+services:
+  backend:
+    build:
+      context: ./back-end
+      dockerfile: Dockerfile
+    container_name: sp-sir-backend
+    env_file:
+      - ./back-end/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      AVATAR_DB_PATH: /data/avatar_ai.db
+      GEMINI_API_KEY_FILE: /app/.secrets/gemini_api_key
+    volumes:
+      - backend-data:/data
+      - ./back-end/.secrets:/app/.secrets:ro
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/avatar-service/system/status', timeout=5)"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./front-end
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /avatar-service
+    container_name: sp-sir-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  backend-data:
